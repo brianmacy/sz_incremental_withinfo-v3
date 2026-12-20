@@ -25,7 +25,16 @@ jobs:
       - name: Run pip-audit
         run: |
           if [ -f requirements.txt ]; then
-            pip-audit -r requirements.txt
+            # Temporary: orjson has no fixed release for PYSEC-2026-4403..4406.
+            # These ignores lapse on 2026-12-27; from then on the advisories
+            # fail the audit again. Remove this block once orjson is fixed.
+            IGNORE=()
+            if [[ "$(date -u +%F)" < "2026-12-27" ]]; then
+              for id in PYSEC-2026-4403 PYSEC-2026-4404 PYSEC-2026-4405 PYSEC-2026-4406; do
+                IGNORE+=(--ignore-vuln "$id")
+              done
+            fi
+            pip-audit -r requirements.txt "${IGNORE[@]}"
           else
             echo "No requirements.txt found, skipping"
           fi
