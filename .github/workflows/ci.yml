@@ -32,3 +32,18 @@ jobs:
         run: pip install -r requirements.txt
       - name: Unit tests
         run: python -m unittest discover -s tests -t . -v
+
+  docker:
+    name: Docker build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build image
+        # CI accepts the Senzing EULA so the image build can install the runtime.
+        run: >-
+          docker build --build-arg SENZING_ACCEPT_EULA=I_ACCEPT_THE_SENZING_EULA
+          -t sz_incremental_withinfo-v3:ci .
+      - name: "Smoke: the Senzing runtime and the script's imports load"
+        run: >-
+          docker run --rm --entrypoint python3 sz_incremental_withinfo-v3:ci
+          -c "import orjson, senzing, senzing_core, withinfo_helpers; print('ok')"

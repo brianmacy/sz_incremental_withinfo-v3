@@ -49,14 +49,20 @@ export SENZING_ENGINE_CONFIGURATION_JSON='{"PIPELINE":{"CONFIGPATH":"/opt/senzin
 
 # Building/Running
 
+The image starts from a plain Debian 13 base (`BASE_IMAGE`) and installs the
+`senzingsdk-runtime` package from the Senzing apt repository, pinned by
+`SENZING_VERSION`. It does not use a Senzing-published image; for production,
+point `BASE_IMAGE` at your own patched base. Installing the package means
+accepting the [Senzing EULA](https://senzing.com/end-user-license-agreement/),
+so the build needs `SENZING_ACCEPT_EULA`.
+
 ```
-docker build -t brian/sz_incremental_withinfo .
+docker build --build-arg SENZING_ACCEPT_EULA=I_ACCEPT_THE_SENZING_EULA -t brian/sz_incremental_withinfo .
 docker run --user $UID -it -v $PWD:/data -e SENZING_ENGINE_CONFIGURATION_JSON \
   brian/sz_incremental_withinfo -o /data/delta.json -i /data/tmpinfo.json /data/shuffled_data_to_load.json
 ```
 
-The Docker image is built on `senzing/senzingsdk-runtime` and ships both the PostgreSQL and
-MSSQL backends by default.  For a leaner image build with a single backend, e.g.
+The Docker image ships both the PostgreSQL and MSSQL backends by default.  For a leaner image build with a single backend, e.g.
 `--build-arg WITH_MSSQL=0` (PostgreSQL only) or `--build-arg WITH_POSTGRES=0` (MSSQL only).
 
 # Usage
@@ -85,6 +91,6 @@ repository with the `TEST` data source registered (the Senzing SDK must be impor
 
 You will need a Senzing v4 repository/datastore and the `SENZING_ENGINE_CONFIGURATION_JSON`
 environment variable set as described in the Configuration section above (see
-https://docs.senzing.com).  When running via Docker the Senzing binaries are supplied by the
-`senzing/senzingsdk-runtime` base image; you only need to provide the datastore connection
+https://docs.senzing.com).  When running via Docker the Senzing binaries come from the
+`senzingsdk-runtime` package installed in the image; you only need to provide the datastore connection
 through `SENZING_ENGINE_CONFIGURATION_JSON`.
